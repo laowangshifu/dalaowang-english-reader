@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#3b5bdb">
+<title>大老王英语阅读器</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-theme="light">
+
+<div id="app">
+
+  <!-- ============ 书架 ============ -->
+  <section id="view-shelf" class="view active">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">Aa</span>
+        <div>
+          <h1>大老王英语阅读器</h1>
+          <small>点词查词 · 分级透析 · 生词复习</small>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn primary" onclick="App.importBook()">＋ 导入 EPUB/TXT</button>
+      </div>
+    </header>
+    <div class="page shelf-page">
+      <div id="shelfSummary" class="summary-row"></div>
+      <div id="shelfGrid" class="shelf-grid"></div>
+      <div id="shelfEmpty" class="empty hidden">
+        <div class="empty-icon">📚</div>
+        <p>书架还是空的</p>
+        <p class="muted">点右上角「导入 EPUB/TXT」，或把电子书下载到平板后选择导入</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 阅读 ============ -->
+  <section id="view-reader" class="view">
+    <div class="reader-layout">
+      <aside id="tocPanel" class="toc-panel">
+        <div class="toc-head">
+          <b id="tocBookTitle">目录</b>
+          <button class="icon-btn toc-close" onclick="Reader.toggleToc(false)">✕</button>
+        </div>
+        <div class="toc-bookmarks">
+          <div class="toc-sub">书签</div>
+          <div id="bmList" class="bm-list"></div>
+        </div>
+        <div class="toc-sub">目录</div>
+        <div id="tocList" class="toc-list"></div>
+        <div class="toc-tip">左右滑动翻页 · 上滑退出本书 · 下滑加书签</div>
+      </aside>
+
+      <div class="reader-main">
+        <header class="reader-bar">
+          <button class="icon-btn toc-btn" onclick="Reader.toggleToc()" title="目录">☰</button>
+          <div class="reader-titles">
+            <span id="readerBook"></span>
+            <small id="readerChapter"></small>
+          </div>
+          <button class="icon-btn" onclick="Reader.openSettings()" title="阅读设置">Aa</button>
+        </header>
+        <div id="readerScroll" class="reader-scroll">
+          <article id="readerBody" class="reader-body"></article>
+        </div>
+        <div class="reader-pager">
+          <button class="btn" id="btnPrev" onclick="Reader.prevPage()">‹ 上一页</button>
+          <span class="page-indicator" id="pageIndicator">1 / 1</span>
+          <button class="btn" id="btnNext" onclick="Reader.nextPage()">下一页 ›</button>
+        </div>
+        <div class="reader-progress"><i id="readerProgressBar"></i></div>
+      </div>
+
+      <aside id="lookupPanel" class="lookup-panel">
+        <div class="lookup-head">
+          <span>查词</span>
+          <button class="icon-btn lookup-close" onclick="Lookup.close()">✕</button>
+        </div>
+        <div id="lookupContent" class="lookup-content">
+          <div class="lk-hint">
+            <p>点正文里的单词，释义显示在这里。</p>
+            <p class="muted">已收录考试分级词库，支持词形还原（running → run）。</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ 生词本 ============ -->
+  <section id="view-vocab" class="view">
+    <header class="topbar">
+      <div class="brand">
+        <h1>生词本</h1>
+        <small id="vocabSummary"></small>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn" onclick="Vocab.startReview()">▶ 复习</button>
+        <button class="btn" onclick="Vocab.openExport()">导出</button>
+      </div>
+    </header>
+    <div class="page">
+      <div class="toolbar">
+        <div class="seg" id="vocabFilter">
+          <button data-f="all" class="on">全部</button>
+          <button data-f="due">待复习</button>
+          <button data-f="new">新词</button>
+          <button data-f="mastered">已掌握</button>
+        </div>
+        <input id="vocabSearch" class="input" placeholder="搜索生词…" oninput="Vocab.render()">
+      </div>
+      <div id="vocabList" class="vocab-list"></div>
+      <div id="vocabEmpty" class="empty hidden">
+        <div class="empty-icon">⭐</div>
+        <p>生词本为空</p>
+        <p class="muted">阅读时点单词 → 加入生词本，原句会一起保存</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 透析 ============ -->
+  <section id="view-dialysis" class="view">
+    <header class="topbar">
+      <div class="brand">
+        <h1>单词透析</h1>
+        <small>读前摸清一本书的词汇难度</small>
+      </div>
+    </header>
+    <div class="page">
+      <div class="card dialysis-setup">
+        <div class="field-row">
+          <label>选择书籍</label>
+          <select id="dialysisBook" class="input"></select>
+        </div>
+        <div class="field-row">
+          <label>我的水平</label>
+          <select id="dialysisLevel" class="input"></select>
+        </div>
+        <button class="btn primary" id="dialysisRun" onclick="Dialysis.run()">开始透析</button>
+      </div>
+      <div id="dialysisResult" class="dialysis-result"></div>
+    </div>
+  </section>
+
+  <!-- ============ 设置 ============ -->
+  <section id="view-settings" class="view">
+    <header class="topbar">
+      <div class="brand">
+        <h1>设置</h1>
+        <small>阅读偏好 · AI 接口 · 数据</small>
+      </div>
+    </header>
+    <div class="page settings-page">
+
+      <div class="card">
+        <h3>外观</h3>
+        <div class="setting-row">
+          <label>主题</label>
+          <div class="seg" id="themeSeg">
+            <button data-theme="light">浅色</button>
+            <button data-theme="sepia">护眼</button>
+            <button data-theme="dark">夜间</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label>正文字号 <span id="fontSizeVal"></span></label>
+          <input type="range" id="fontSizeRange" min="15" max="30" step="1" oninput="Settings.onFontSize(this.value)">
+        </div>
+        <div class="setting-row">
+          <label>行距 <span id="lineHeightVal"></span></label>
+          <input type="range" id="lineHeightRange" min="1.4" max="2.2" step="0.05" oninput="Settings.onLineHeight(this.value)">
+        </div>
+        <div class="setting-row">
+          <label>透析着色（按考试等级给单词标底色）</label>
+          <label class="switch"><input type="checkbox" id="colorLevelToggle" onchange="Settings.onColorLevel(this.checked)"><i></i></label>
+        </div>
+        <div class="legend" id="levelLegend"></div>
+      </div>
+
+      <div class="card">
+        <h3>AI 讲解 / 翻译</h3>
+        <p class="muted">填写任意 OpenAI 兼容接口即可：DeepSeek、通义千问、Kimi、豆包、OpenAI 等。密钥只保存在本机。</p>
+        <div class="setting-row">
+          <label>服务商</label>
+          <select id="aiPreset" class="input" onchange="Settings.onAiPreset(this.value)">
+            <option value="deepseek">DeepSeek</option>
+            <option value="moonshot">Kimi / Moonshot</option>
+            <option value="qwen">通义千问</option>
+            <option value="doubao">豆包 / 火山方舟</option>
+            <option value="openai">OpenAI</option>
+            <option value="custom">自定义</option>
+          </select>
+        </div>
+        <div class="setting-row vert">
+          <label>接口地址（Base URL）</label>
+          <input class="input" id="aiBaseUrl" placeholder="https://api.deepseek.com/v1">
+        </div>
+        <div class="setting-row vert">
+          <label>模型名</label>
+          <input class="input" id="aiModel" placeholder="deepseek-chat">
+        </div>
+        <div class="setting-row vert">
+          <label>API Key</label>
+          <input class="input" id="aiKey" type="password" placeholder="sk-…" autocomplete="off">
+        </div>
+        <div class="row-gap">
+          <button class="btn primary" onclick="Settings.saveAi()">保存</button>
+          <button class="btn" onclick="Settings.testAi()">测试连接</button>
+          <span id="aiTestResult" class="muted"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>词库与数据</h3>
+        <div id="dictInfo" class="dict-info">词库加载中…</div>
+        <div class="row-gap">
+          <button class="btn" onclick="Vocab.exportAnki()">导出全部生词（Anki TSV）</button>
+          <button class="btn danger" onclick="Settings.clearVocab()">清空生词本</button>
+        </div>
+        <p class="muted">词库来源：ECDICT（MIT 协议）与开源考试词表。全部离线运行。</p>
+      </div>
+
+      <div class="card about">
+        <h3>大老王英语阅读器 <small>v1.0.3</small></h3>
+        <p class="muted">本地离线阅读 · EPUB/TXT · 点词查词 · 单词透析 · 生词本 · AI 讲解</p>
+        <p class="muted" style="margin-top:8px">© 2026 大老王 · MIT License</p>
+        <p class="muted">词库数据：ECDICT（MIT License）</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ 底部导航 ============ -->
+  <nav id="tabbar" class="tabbar">
+    <button data-tab="shelf" class="on"><span class="ti">📖</span><span>书架</span></button>
+    <button data-tab="vocab"><span class="ti">⭐</span><span>生词本</span></button>
+    <button data-tab="dialysis"><span class="ti">📊</span><span>透析</span></button>
+    <button data-tab="settings"><span class="ti">⚙️</span><span>设置</span></button>
+  </nav>
+
+  <!-- 通用弹层：阅读设置 / 复习 / 导出 -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-mask" onclick="UI.closeModal()"></div>
+    <div class="modal-card" id="modalCard">
+      <div class="modal-head"><b id="modalTitle"></b><button class="icon-btn" onclick="UI.closeModal()">✕</button></div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <div id="loading" class="loading hidden"><div class="spinner"></div><span id="loadingText">处理中…</span></div>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
